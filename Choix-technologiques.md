@@ -1,5 +1,20 @@
 ## Application
 
+### DotenvInitializer
+
+| Élément                                                   | Implémentation                                                             | Détails et justification                                                                                                                                                                                                             |
+| --------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Type de composant**                                     | `ApplicationContextInitializer<ConfigurableApplicationContext>`            | Permet d’intervenir **avant la création des beans Spring**, pour initialiser la configuration globale de l’application.                                                                                                              |
+| **Chargement des variables**                              | Utilisation de `io.github.cdimascio.dotenv.Dotenv`                         | Lit un fichier `.env` et charge les variables manquantes sans interrompre l’application (`ignoreIfMissing`).                                                                                                                         |
+| **Injection dans Spring**                                 | `System.setProperty(key, value)`                                           | Les variables sont définies comme propriétés système pour que **tous les beans Spring puissent y accéder** lors de leur instanciation (ex. `BucketAdapterFactory`, `AwsAdapterImpl`).                                                |
+| **Sécurité**                                              | Masquage des valeurs sensibles (`KEY`, `SECRET`, `PASSWORD`) dans les logs | Permet de logger les variables chargées sans exposer de secrets, réduisant les risques de fuite dans les logs.                                                                                                                       |
+| **Timing de chargement**                                  | Avant l’initialisation des beans Spring                                    | Garantit que les beans dépendant de la configuration (AWS credentials, bucket, région, provider) **ont accès aux bonnes valeurs dès leur construction**.                                                                             |
+| **Intégration avec Spring Boot**                          | Passé à `SpringApplicationBuilder.initializers()` dans `main()`            | Permet de combiner le chargement du `.env` avec le cycle de démarrage Spring Boot, sans modifier la logique des beans existants.                                                                                                     |
+| **Flexibilité environnementale**                          | Peut remplacer ou compléter les variables d’environnement Docker / système | Facilite le développement local, les tests et le déploiement sur différentes infrastructures, tout en garantissant que la configuration est disponible pour Spring.                                                                  |
+| **Raison du rebuild nécessaire pour changer de provider** | Les valeurs du `.env` sont fixées au démarrage                             | Toute modification des variables AWS (ex. `PROVIDER_IMPL`) nécessite un **redémarrage complet de l’application**, car les beans (`AwsAdapterImpl`, `BucketAdapterFactory`) lisent ces valeurs **une seule fois à l’initialisation**. |
+
+---
+
 ### BucketService
 
 #### 1. Rôle de façade applicative
