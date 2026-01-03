@@ -5,3 +5,4 @@ Here you'll find documentation about the project. Mostly technical documentation
 ## Table of contents
 
 - [API Documentation](https://github.com/dieperid/bucket-adapter/wiki/API-Documentation)
+- [Technical choices](https://github.com/dieperid/bucket-adapter/wiki/Choix-technologiques)
