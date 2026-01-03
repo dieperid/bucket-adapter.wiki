@@ -1,3 +1,5 @@
+## Application
+
 ### BucketService
 
 #### 1. Rôle de façade applicative
@@ -68,3 +70,5 @@ BucketAdapter adapter = adapters.get(provider);
 ```
 
 La sélection de l’implémentation est effectuée dynamiquement à partir de la configuration chargée au démarrage. En cas de fournisseur non supporté, une exception explicite est levée afin de signaler immédiatement une erreur de configuration.
+
+## Tests
