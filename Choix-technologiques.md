@@ -100,3 +100,40 @@ La sélection de l’implémentation est effectuée dynamiquement à partir de l
 ...
 
 ## Tests
+
+### BucketAdapterApplication
+
+| Élément                                | Implémentation                               | Détails et justification                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Profil actif**                       | `@ActiveProfiles("test")`                    | Active un profil dédié aux tests afin d’exclure les composants sensibles (ex. AWS) et d’utiliser des configurations spécifiques aux tests.                      |
+| **Mock de bean Spring**                | `@MockitoBean BucketAdapterFactory`          | Remplace le bean réel par un mock Mockito directement dans le contexte Spring, évitant toute logique réelle de sélection d’adapter.                             |
+| **Isolation des dépendances externes** | Mock du `BucketAdapter`                      | Le `BucketAdapter` retourné est un mock, ce qui empêche tout appel à un fournisseur réel (AWS, filesystem, etc.).                                               |
+| **Configuration du comportement**      | `when(factory.getAdapter()).thenReturn(...)` | Permet de contrôler explicitement le comportement du bean mocké et de garantir un démarrage du contexte sans dépendances non configurées.                       |
+| **Découplage test / production**       | Utilisation combinée de profils et de mocks  | Garantit que le code de production (AWS, factory réelle) n’est jamais exécuté pendant les tests.                                                                |
+
+---
+
+### Implémentation des Adapters
+
+#### Aws
+
+| Élément                                        | Implémentation                                                                 | Détails et justification                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mocking des dépendances**                    | `@Mock S3Client` et `@Mock S3Presigner`                                        | Les clients AWS sont mockés pour éviter toute communication réseau réelle et pour contrôler précisément le comportement des méthodes.              |
+| **Injection des mocks**                        | `@InjectMocks AwsAdapterImpl adapter`                                          | Permet d’injecter automatiquement les mocks dans l’adapter, simplifiant la configuration des tests.                                                |
+| **Usage de `Supplier<S3Presigner>`**           | `Supplier<S3Presigner> presignerSupplier = () -> s3Presigner;`                 | Permet de fournir le presigner mocké à l’adapter. Cela reflète exactement la logique de production tout en restant entièrement testable.           |
+| **Initialisation manuelle dans `@BeforeEach`** | `adapter = new AwsAdapterImpl(s3Client, bucketName, presignerSupplier);`       | Garantit que chaque test part d’une instance propre avec des mocks correctement injectés.                                                          |
+| **Gestion des ressources temporaires**         | `Files.createTempFile` et `Files.createTempDirectory`                          | Les fichiers et dossiers temporaires permettent de tester les méthodes `upload`, `download` et `update` sans dépendre du système de fichiers réel. |
+| **Nettoyage après chaque test**                | `Files.deleteIfExists(...); closeable.close();`                                | Assure que les fichiers temporaires sont supprimés et que les mocks sont fermés pour éviter les effets de bord entre tests.                        |
+| **Isolation complète**                         | Chaque test fonctionne avec un adapter isolé et des mocks                      | Permet de tester chaque méthode indépendamment, sans appel réel à AWS et sans dépendance à l’environnement.                                        |
+| **Assertions et contrôle des interactions**    | `assertThrows`, `assertDoesNotThrow`, `verify`                                 | Vérifie à la fois les comportements attendus et que certaines méthodes du client AWS sont appelées correctement ou pas du tout.                    |
+| **Testabilité renforcée**                      | Constructeur paramétré de `AwsAdapterImpl`                                     | L’injection explicite des dépendances (client, bucket, supplier) rend l’adapter entièrement testable sans toucher à la configuration Spring.       |
+| **Simulation de cas d’erreur**                 | Mocks configurés pour lever `S3Exception` ou retourner des valeurs spécifiques | Permet de tester les branches de gestion des exceptions (`BucketOperationException`, `BucketObjectNotFoundException`) sans infrastructure réelle.  |
+
+#### GCP
+
+...
+
+#### Azure
+
+...
