@@ -24,25 +24,25 @@ This file is used to document the API. It describes the available endpoints, how
 
 | Action   | cURL Example                                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Upload   | `curl -X POST "http://localhost:8080/api/files?localPath=/path/to/local/file.txt&remoteSrc=/path/in/bucket/file.txt" `         |
-| Download | `curl -X GET "http://localhost:8080/api/files/download?localPath=/path/to/local/file.txt&remoteSrc=/path/in/bucket/file.txt" ` |
-| Update   | `curl -X PUT "http://localhost:8080/api/files?localPath=/path/to/local/file.txt&remoteSrc=/path/in/bucket/file.txt" `          |
-| Delete   | `curl -X DELETE "http://localhost:8080/api/files?remoteSrc=/path/in/bucket/file.txt&recursive=false" `                         |
-| List     | `curl -X GET "http://localhost:8080/api/files?path=/path/in/bucket" `                                                          |
-| Share    | `curl -X POST "http://localhost:8080/api/files/share?remoteSrc=/path/in/bucket/file.txt&expirationTime=3600" `                 |
+| Upload   | `curl -X POST "http://localhost:8080/api/files?localPath=/path/to/local/file.txt&remoteSrc=bucket-name/path/in/bucket/file.txt" `         |
+| Download | `curl -X GET "http://localhost:8080/api/files/download?localPath=/path/to/local/file.txt&remoteSrc=bucket-name/path/in/bucket/file.txt" ` |
+| Update   | `curl -X PUT "http://localhost:8080/api/files?localPath=/path/to/local/file.txt&remoteSrc=bucket-name/path/in/bucket/file.txt" `          |
+| Delete   | `curl -X DELETE "http://localhost:8080/api/files?remoteSrc=bucket-name/path/in/bucket/file.txt&recursive=false" `                         |
+| List     | `curl -X GET "http://localhost:8080/api/files?path=bucket-name/path/in/bucket" `                                                          |
+| Share    | `curl -X POST "http://localhost:8080/api/files/share?remoteSrc=bucket-name/path/in/bucket/file.txt&expirationTime=3600" `                 |
 
 ### Notes
 
-1. Replace `/path/to/local/file.txt` with the actual path inside your container or mapped volume
-2. `remoteSrc` is the path in the bucket
+1. Replace `bucket-name/path/to/local/file.txt` with the actual path inside your container or mapped volume
+2. `remoteSrc` is the path in the bucket with the bucket name 
 3. All endpoints are under `http://localhost:8080/api/files`
 
 ## Tips
 
-> You can add the `-v` parameter (`curl -v -X GET "http://localhost:8080/api/files?path="`) if you want to a have a verbose stack trace like this :
+> You can add the `-v` parameter (`curl -v -X GET "http://localhost:8080/api/files?path=bucket-name/"`) if you want to a have a verbose stack trace like this :
 
 ```bash
-curl -v -X GET "http://localhost:8080/api/files?path="
+curl -v -X GET "http://localhost:8080/api/files?path=bucket-name/"
 
 Note: Unnecessary use of -X or --request, GET is already inferred.
 * Host localhost:8080 was resolved.
@@ -75,7 +75,7 @@ Note: Unnecessary use of -X or --request, GET is already inferred.
 - Example with `| jq` :
 
 ```bash
-curl -X GET "http://localhost:8080/api/files?path=" | jq
+curl -X GET "http://localhost:8080/api/files?path=bucket-name/" | jq
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                  Dload  Upload   Total   Spent    Left  Speed
 100    22    0    22    0     0     90      0 --:--:-- --:--:-- --:--:--    90
@@ -88,6 +88,6 @@ curl -X GET "http://localhost:8080/api/files?path=" | jq
 - Example without `| jq` :
 
 ```bash
-curl -X GET "http://localhost:8080/api/files?path="
+curl -X GET "http://localhost:8080/api/files?path=bucket-name/"
 ["file.md","file2.md"]
 ```
